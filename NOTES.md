@@ -1,0 +1,45 @@
+# NOTES: HTML Teacher handover
+
+## Status: v0.1.0 (Beginner tier only)
+
+8 Beginner lessons, each with: teach cards → live preview (Try it) → Spot it → Quiz.
+Lesson 8 also has a "Final boss": a full game index.html in 10 sections to label.
+
+AIs involved: **Claude** (build). No Gemini or Muse so far.
+
+## How things work
+
+- **Lesson content** is all in `js/lessons.js` (the `LESSONS` array, with a comment at the top
+  explaining every field). Adding Intermediate means adding objects to the array, not changing app.js.
+- **Spot-it snippets** are in each lesson's `spotIt.snippet` (and lesson 8's `boss.sections[].code`).
+  They are written in Kralnu style but invented; swap in real code from the games there.
+- **Progress** is in localStorage under `htmlTeacher.progress`: `{ done: {lessonId: true}, last: {lesson, step, card} }`.
+  Done is keyed by lesson `id`, so never rename an id.
+- **Pass mark**: `PASS_MARK` in app.js (currently 3/3). Quiz options are shuffled on every attempt.
+- **Preview sandbox**: `sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"`.
+  No scripts and no forms can run in it, so typed code can't break the app. Same-origin is on so
+  lesson 5's image/sound load (offline too); that's only safe *because* scripts are off. Never add allow-scripts with it.
+- **Lesson 3 phone simulation**: if the code has no viewport tag, the preview is drawn 980px wide and
+  scaled down, like a real phone. Switched on by `preview.simulatePhone: true`.
+- **Renaming the app**: change `APP_NAME` in app.js, `<title>` in index.html, and name/short_name in manifest.json.
+
+## Release checklist
+
+1. Bump `VERSION` (app.js) and `version.json` together
+2. Bump `CACHE_NAME` in sw.js
+3. Update this file
+
+## Known limits / honest notes
+
+- The repo was created **private** (the build session could only create private repos).
+  GitHub Pages on a free account needs it public: Settings → General → Change visibility, then
+  Settings → Pages → deploy from `main`, root.
+- The preview pane is white, like a real browser page, even though the app is dark. That's deliberate
+  (it shows what the HTML really looks like) but it is bright in a dark room.
+- Lesson 5's `img/missing.png` is missing on purpose (to show alt text). It logs a 404 in the console. That's expected.
+- Offline audio in lesson 5 was tested in Chromium. iOS Safari can be fussy about playing audio from a
+  service-worker cache, so the ding may not play offline on iPhone (the rest works).
+- Edits in the Try it box last while the app is open (they survive switching steps) but are not saved
+  after closing. Reset always returns the lesson's original.
+- Kralnu Standard items left out on purpose for this learning app: no Settings screen (no sound or options to set),
+  no Review/Support buttons, no What's New screen yet. Add them if you want it to match the games fully.
