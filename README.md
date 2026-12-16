@@ -3,6 +3,16 @@
 Learn the HTML inside your own games, one short lesson at a time.
 A free, offline-capable web app (PWA) by Kralnu Games. Phone-first, dark mode, no accounts.
 
+## [▶ Open HTML Teacher](https://kralnugames.com/html-teacher/)
+
+**https://kralnugames.com/html-teacher/**: works in any browser, and you can install it:
+
+- **Android:** tap *Install the app* on the home screen, or browser menu → *Install app*
+- **iPhone / iPad:** Safari → Share → *Add to Home Screen*
+- **Laptop (Chrome or Edge):** click the install icon in the address bar
+
+Also on the Kralnu Games hub: [kralnugames.com/learn](https://kralnugames.com/learn/)
+
 **v0.1.0: Beginner tier (8 lessons).** Intermediate and Advanced come later.
 
 ## Run it
