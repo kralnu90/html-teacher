@@ -1,6 +1,8 @@
 # NOTES: HTML Teacher handover
 
-## Status: v0.1.0 (Beginner tier only)
+## Status: v0.1.1 (Beginner tier only)
+
+Live at **https://kralnugames.com/html-teacher/** (GitHub Pages, custom domain).
 
 8 Beginner lessons, each with: teach cards → live preview (Try it) → Spot it → Quiz.
 Lesson 8 also has a "Final boss": a full game index.html in 10 sections to label.
@@ -23,6 +25,21 @@ AIs involved: **Claude** (build). No Gemini or Muse so far.
   scaled down, like a real phone. Switched on by `preview.simulatePhone: true`.
 - **Renaming the app**: change `APP_NAME` in app.js, `<title>` in index.html, and name/short_name in manifest.json.
 
+## Installing
+
+- Android (Chrome/Edge/Samsung): Install button on the home screen, or browser menu → Install app.
+- iPhone/iPad (Safari): Share → Add to Home Screen.
+- Laptop (Chrome/Edge on Windows, Mac, ChromeOS, Linux): install icon in the address bar, or the Install button.
+- Mac Safari: File → Add to Dock. Desktop Firefox: can't install; use Chrome or Edge.
+- The home screen shows the right tip for whichever browser it's in.
+- Manifest has separate `any` and `maskable` icons, plus phone + laptop screenshots for the richer install dialog.
+  Chrome's own installability check (DevTools → Application → Manifest) reports no errors.
+
+## Changelog
+
+- v0.1.1: install help for every browser, maskable icons, install-dialog screenshots.
+- v0.1.0: Beginner tier, 8 lessons.
+
 ## Release checklist
 
 1. Bump `VERSION` (app.js) and `version.json` together
@@ -31,9 +48,6 @@ AIs involved: **Claude** (build). No Gemini or Muse so far.
 
 ## Known limits / honest notes
 
-- The repo was created **private** (the build session could only create private repos).
-  GitHub Pages on a free account needs it public: Settings → General → Change visibility, then
-  Settings → Pages → deploy from `main`, root.
 - The preview pane is white, like a real browser page, even though the app is dark. That's deliberate
   (it shows what the HTML really looks like) but it is bright in a dark room.
 - Lesson 5's `img/missing.png` is missing on purpose (to show alt text). It logs a 404 in the console. That's expected.

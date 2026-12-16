@@ -26,7 +26,7 @@
 const APP_NAME = 'HTML Teacher';
 
 // Bump this together with version.json and the cache name in sw.js.
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 // How many quiz answers must be right to tick a lesson off (out of 3).
 const PASS_MARK = 3;
@@ -777,11 +777,22 @@ function installArea() {
       },
     }, '⤓ Install the app');
   }
-  // iPhones and iPads have no install button — show the manual way instead.
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-    return el('p', { class: 'small install-tip' }, 'To install: tap Share, then “Add to Home Screen”.');
-  }
-  return null;
+  // No install button from the browser — show the manual way for this device.
+  return el('p', { class: 'small install-tip' }, installTip());
+}
+
+// Browsers that don't offer an install button each hide it somewhere different.
+function installTip() {
+  const ua = navigator.userAgent;
+  // Newer iPads say they're a Mac, so also check for a touch screen.
+  const isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isMacSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+  const isDesktopFirefox = /Firefox/.test(ua) && !/Android/.test(ua);
+
+  if (isIOS) return 'To install: tap Share, then “Add to Home Screen”.';
+  if (isMacSafari) return 'To install: choose File → “Add to Dock”.';
+  if (isDesktopFirefox) return 'Firefox can’t install apps on most computers. Open this page in Chrome or Edge to install it.';
+  return 'To install: look for the install icon in the address bar, or open the browser menu and choose “Install” or “Add to Home screen”.';
 }
 
 // Compare "0.1.0" with "0.2.0": returns true if the second is newer.

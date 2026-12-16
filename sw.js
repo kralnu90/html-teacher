@@ -9,7 +9,7 @@
    When releasing a new version, change CACHE_NAME (it includes the
    version number) so phones throw away the old copy and fetch the new one. */
 
-const CACHE_NAME = 'html-teacher-v0.1.0';
+const CACHE_NAME = 'html-teacher-v0.1.1';
 
 const FILES = [
   './',
@@ -20,6 +20,8 @@ const FILES = [
   'manifest.json',
   'img/icon-192.png',
   'img/icon-512.png',
+  'img/icon-maskable-192.png',
+  'img/icon-maskable-512.png',
   'img/star.svg',
   'audio/ding.wav',
 ];
