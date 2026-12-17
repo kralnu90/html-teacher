@@ -26,10 +26,7 @@
 const APP_NAME = 'HTML Teacher';
 
 // Bump this together with version.json and the cache name in sw.js.
-const VERSION = '0.1.1';
-
-// How many quiz answers must be right to tick a lesson off (out of 3).
-const PASS_MARK = 3;
+const VERSION = '0.1.2';
 
 // How long to wait after the last keypress before refreshing the preview,
 // in milliseconds. Short enough to feel live, long enough not to flicker.
@@ -184,8 +181,22 @@ function highlightTag(tag) {
          '<span class="hl-tag">' + escapeHtml(close) + '</span>';
 }
 
+// A read-only block of code. Long lines wrap instead of scrolling sideways.
+// Each line is its own block, so a wrapped line can keep its indentation:
+// the line starts at its own indent, and any wrapped part sits a little
+// further in (a "hanging indent"), so you can still see the shape of the code.
+// The real leading spaces are kept (so copying the code keeps its shape);
+// the CSS for .code-line uses --indent to line the wrapped part up.
 function codeBlock(code) {
-  return el('pre', { class: 'code' }, el('code', { html: highlight(code) }));
+  const lines = code.split('\n').map(line => {
+    const indent = line.length - line.trimStart().length;   // leading spaces
+    return el('span', {
+      class: 'code-line',
+      style: '--indent:' + indent + 'ch',
+      html: (' '.repeat(indent) + highlight(line.trimStart())) || ' ',   // ' ' keeps blank lines
+    });
+  });
+  return el('pre', { class: 'code' }, el('code', {}, lines));
 }
 
 // Shuffle a copy of a list (Fisher–Yates shuffle). Used so the right
@@ -275,7 +286,8 @@ function renderHome() {
           el('span', { class: 'lesson-text' },
             el('span', { class: 'lesson-title' }, lesson.title),
             el('span', { class: 'lesson-summary' }, lesson.summary),
-            isDone(lesson.id) ? el('span', { class: 'visually-hidden' }, ' (done)') : null)
+            isDone(lesson.id) ? el('span', { class: 'visually-hidden' }, ' (done)') : null),
+          el('span', { class: 'lesson-chevron', 'aria-hidden': 'true' }, '›')
         ))));
 
   app.replaceChildren(
@@ -350,10 +362,11 @@ function renderLesson(lessonIndex, step) {
     el('button', { class: 'icon-btn', onclick: () => go('#/'), 'aria-label': 'Home' }, '⌂ Home'),
     el('span', { class: 'top-count' }, 'Lesson ' + (lessonIndex + 1) + ' of ' + LESSONS.length),
     el('span', { class: 'top-arrows' },
-      el('button', { class: 'icon-btn', disabled: !prev, 'aria-label': 'Previous lesson',
-                     onclick: () => go(lessonHash(prev)) }, '‹'),
-      el('button', { class: 'icon-btn', disabled: !next, 'aria-label': 'Next lesson',
-                     onclick: () => go(lessonHash(next)) }, '›')));
+      // No previous lesson on lesson 1, no next on the last one: hide them, don't grey them out.
+      prev ? el('button', { class: 'icon-btn', 'aria-label': 'Previous lesson',
+                            onclick: () => go(lessonHash(prev)) }, '‹') : null,
+      next ? el('button', { class: 'icon-btn', 'aria-label': 'Next lesson',
+                            onclick: () => go(lessonHash(next)) }, '›') : null));
 
   const tabs = el('div', { class: 'step-tabs', role: 'tablist' },
     steps.map((s, i) =>
@@ -409,7 +422,7 @@ function renderLearn(lesson) {
       el('div', { class: 'card-dots', 'aria-hidden': 'true' },
         lesson.cards.map((c, n) => el('span', { class: 'dot' + (n === i ? ' on' : '') }))),
       el('div', { class: 'card-nav' },
-        el('button', { class: 'btn', disabled: i === 0, onclick: () => turnCard(-1) }, '← Back'),
+        i > 0 ? el('button', { class: 'btn', onclick: () => turnCard(-1) }, '← Back') : null,
         isLast
           ? nextStepButton(lesson, 'learn', 'Try it yourself')
           : el('button', { class: 'btn primary', onclick: () => turnCard(1) }, 'Next card →'))
@@ -500,6 +513,7 @@ function renderTry(lesson) {
   let timer = null;
   editor.addEventListener('input', () => {
     editedCode[lesson.id] = editor.value;
+    updateResetButton();
     clearTimeout(timer);
     timer = setTimeout(updatePreview, PREVIEW_DELAY);
   });
@@ -509,9 +523,17 @@ function renderTry(lesson) {
     onclick: () => {
       editor.value = original;
       delete editedCode[lesson.id];
+      updateResetButton();
       updatePreview();
     },
   }, '↺ Reset');
+
+  // Reset only works once you've changed something, so a stray tap on it
+  // can't wipe your edits when there's nothing to reset.
+  function updateResetButton() {
+    resetBtn.disabled = editor.value === original;
+  }
+  updateResetButton();
 
   // The tap-to-insert buttons.
   const tagButtons = preview.tags.map(tag =>
@@ -525,6 +547,7 @@ function renderTry(lesson) {
       onclick: () => {
         insertTag(editor, tag);
         editedCode[lesson.id] = editor.value;
+        updateResetButton();
         updatePreview();
       },
     }, '<' + tag + '>'));
@@ -533,7 +556,7 @@ function renderTry(lesson) {
   window.onresize = () => updatePreview();
 
   const box = el('div', {},
-    el('p', { class: 'step-intro' }, 'Edit the code. The preview underneath updates as you type. Break it — Reset fixes everything.'),
+    el('p', { class: 'step-intro' }, 'Edit the code. The preview underneath updates as you type. Break it — once you’ve changed something, Reset puts it back.'),
     el('div', { class: 'toolbar' },
       el('div', { class: 'tag-row', role: 'group', 'aria-label': 'Insert a tag' }, tagButtons),
       resetBtn),
@@ -583,14 +606,13 @@ function prepareForPreview(code) {
 
 
 /* --- Shared: a multiple-choice question ------------------------------
-   Used by both Spot it and the Quiz.
-     lockAfterFirst: true  -> Quiz. One go per question; if wrong, the
-                              right answer is shown with the explanation.
-     lockAfterFirst: false -> Spot it. Keep trying until you find it.
-   onFirstAnswer(wasRight) is called once, with the first answer given. */
+   Used by both Spot it and the Quiz. A wrong answer is greyed out and you
+   simply try the same question again, as many times as you like.
+     explainWrong: true  -> Quiz. A wrong answer shows the explanation too.
+     explainWrong: false -> Spot it. A wrong answer just says "try again".
+   onSolved() is called once, when the right answer is found. */
 
-function multipleChoice(question, number, lockAfterFirst, onFirstAnswer) {
-  let answered = false;
+function multipleChoice(question, number, explainWrong, onSolved) {
   const feedback = el('div', { class: 'feedback', 'aria-live': 'polite' });
 
   // Shuffle the order the options are shown in, but remember each
@@ -602,28 +624,19 @@ function multipleChoice(question, number, lockAfterFirst, onFirstAnswer) {
       el('span', { html: formatText(question.options[index]) })));
 
   function choose(index, button) {
-    const right = index === question.answer;
-    if (!answered) {
-      answered = true;
-      if (onFirstAnswer) onFirstAnswer(right);
-    }
-
-    if (right) {
+    if (index === question.answer) {
       button.classList.add('right');
       feedback.className = 'feedback right';
       feedback.innerHTML = '<strong>Yes!</strong> ' + formatText(question.explain);
       buttons.forEach(b => (b.disabled = true));
-    } else if (lockAfterFirst) {
-      button.classList.add('wrong');
-      buttons[order.indexOf(question.answer)].classList.add('right');
-      feedback.className = 'feedback wrong';
-      feedback.innerHTML = '<strong>Not this time.</strong> ' + formatText(question.explain);
-      buttons.forEach(b => (b.disabled = true));
+      if (onSolved) onSolved();
     } else {
       button.classList.add('wrong');
-      button.disabled = true;
+      button.disabled = true;           // that one's ruled out; pick again
       feedback.className = 'feedback wrong';
-      feedback.textContent = 'Not that one — have another look and try again.';
+      feedback.innerHTML = explainWrong
+        ? '<strong>Not quite.</strong> ' + formatText(question.explain) + ' Have another go.'
+        : 'Not that one — have another look and try again.';
     }
   }
 
@@ -695,42 +708,34 @@ function renderBoss(lesson) {
 
 
 /* --- Step 4: Quiz ----------------------------------------------------
-   Three questions, one go each per attempt. Get PASS_MARK right and the
-   lesson ticks off. Otherwise: retry straight away, no penalty. */
+   Three questions. Get one wrong and you see why, then try that same
+   question again. Once all three are answered correctly, the lesson
+   ticks off. No score, no timer. */
 
 function renderQuiz(lesson, lessonIndex) {
   const box = el('div');
 
-  function startAttempt() {
-    let answeredCount = 0;
-    let rightCount = 0;
+  function startQuiz() {
+    let solvedCount = 0;
     const result = el('div', { class: 'quiz-result', 'aria-live': 'polite' });
 
-    function onAnswer(wasRight) {
-      answeredCount++;
-      if (wasRight) rightCount++;
-      if (answeredCount === lesson.quiz.length) showResult();
+    function onSolved() {
+      solvedCount++;
+      if (solvedCount === lesson.quiz.length) showResult();
     }
 
     function showResult() {
-      const passed = rightCount >= PASS_MARK;
       const nextLesson = LESSONS[lessonIndex + 1];
-      if (passed) {
-        progress.done[lesson.id] = true;
-        saveProgress();
-      }
+      progress.done[lesson.id] = true;
+      saveProgress();
       result.replaceChildren(
-        el('p', { class: 'score' }, rightCount + ' out of ' + lesson.quiz.length),
-        passed
-          ? el('p', {}, '✓ Lesson complete — it’s ticked off on the home screen.')
-          : el('p', {}, 'Nearly. You need all ' + PASS_MARK + ' to tick this lesson off. Have another go — the answers get shuffled.'),
+        el('p', { class: 'score' }, '✓ All three right'),
+        el('p', {}, 'Lesson complete — it’s ticked off on the home screen.'),
         el('div', { class: 'result-buttons' },
-          passed
-            ? (nextLesson
-                ? el('button', { class: 'btn primary', onclick: () => go(lessonHash(nextLesson)) }, 'Next lesson →')
-                : el('button', { class: 'btn primary', onclick: () => go('#/') }, 'Back home — Beginner complete'))
-            : el('button', { class: 'btn primary', onclick: startAttempt }, '↺ Try the quiz again'),
-          passed ? el('button', { class: 'btn', onclick: startAttempt }, 'Take it again') : null,
+          nextLesson
+            ? el('button', { class: 'btn primary', onclick: () => go(lessonHash(nextLesson)) }, 'Next lesson →')
+            : el('button', { class: 'btn primary', onclick: () => go('#/') }, 'Back home — Beginner complete'),
+          el('button', { class: 'btn', onclick: startQuiz }, 'Take it again'),
           el('button', { class: 'btn', onclick: () => go('#/') }, '⌂ Home')));
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -738,13 +743,13 @@ function renderQuiz(lesson, lessonIndex) {
     box.replaceChildren(
       isDone(lesson.id)
         ? el('p', { class: 'step-intro done-note' }, '✓ You’ve already passed this one. Retake it any time.')
-        : el('p', { class: 'step-intro' }, 'Three questions. No timer, nothing to lose. Get all three to tick this lesson off.'),
+        : el('p', { class: 'step-intro' }, 'Three questions. No timer. Get one wrong and you can try it again straight away — answer all three to tick this lesson off.'),
       // replaceChildren needs each item separately, hence the ... (spread)
-      ...lesson.quiz.map((q, i) => multipleChoice(q, i + 1, true, onAnswer)),
+      ...lesson.quiz.map((q, i) => multipleChoice(q, i + 1, true, onSolved)),
       result);
   }
 
-  startAttempt();
+  startQuiz();
   return box;
 }
 

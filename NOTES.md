@@ -1,13 +1,15 @@
 # NOTES: HTML Teacher handover
 
-## Status: v0.1.1 (Beginner tier only)
+## Status: v0.1.2 (Beginner tier only)
 
 Live at **https://kralnugames.com/html-teacher/** (GitHub Pages, custom domain).
 
 8 Beginner lessons, each with: teach cards → live preview (Try it) → Spot it → Quiz.
 Lesson 8 also has a "Final boss": a full game index.html in 10 sections to label.
 
-AIs involved: **Claude** (build). No Gemini or Muse so far.
+AIs involved: **Claude** (build). **Muse** reviewed lesson 1 end to end for v0.1.2 (a review, not producing).
+The credit line was left unchanged on purpose (the v0.1.2 brief said not to touch it). If Muse should be credited,
+the Kralnu Standard line is "Produced with Muse, an AI by Meta." — Kris to decide.
 
 ## How things work
 
@@ -17,7 +19,14 @@ AIs involved: **Claude** (build). No Gemini or Muse so far.
   They are written in Kralnu style but invented; swap in real code from the games there.
 - **Progress** is in localStorage under `htmlTeacher.progress`: `{ done: {lessonId: true}, last: {lesson, step, card} }`.
   Done is keyed by lesson `id`, so never rename an id.
-- **Pass mark**: `PASS_MARK` in app.js (currently 3/3). Quiz options are shuffled on every attempt.
+- **Quiz**: a wrong answer shows the explanation and greys out just that option; you retry the same question.
+  The lesson ticks off once all three questions have been answered correctly. Options are shuffled each time.
+- **Spot it rule**: each snippet may only use tags and attributes taught in that lesson or earlier.
+  Checked in v0.1.2 with a script; keep to it when swapping in real game code.
+  (The lesson 8 final boss is a full game file and deliberately includes untaught lines like `<link>`,
+  `<canvas>` and `<script>`, labelled by what they do.)
+- **Code display**: read-only code blocks wrap long lines with a hanging indent (`codeBlock()` in app.js
+  plus `.code-line` in style.css). The Try it editor wraps too.
 - **Preview sandbox**: `sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"`.
   No scripts and no forms can run in it, so typed code can't break the app. Same-origin is on so
   lesson 5's image/sound load (offline too); that's only safe *because* scripts are off. Never add allow-scripts with it.
@@ -36,6 +45,10 @@ AIs involved: **Claude** (build). No Gemini or Muse so far.
   Chrome's own installability check (DevTools → Application → Manifest) reports no errors.
 
 ## Changelog
+
+- v0.1.2: plain-English lesson subtitles; code wraps instead of scrolling; Spot it snippets only use taught tags;
+  retry a single quiz question; lighter/bigger secondary text; Previous/Next hidden at the ends; chevrons on
+  lesson cards; Reset only enabled once the code has changed.
 
 - v0.1.1: install help for every browser, maskable icons, install-dialog screenshots.
 - v0.1.0: Beginner tier, 8 lessons.

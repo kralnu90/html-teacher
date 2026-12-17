@@ -68,7 +68,7 @@ const LESSONS = [
     id: 'tags',
     tier: 'Beginner',
     title: 'Tags: the building blocks',
-    summary: 'Opening and closing tags, nesting, and tags that close themselves.',
+    summary: 'See how every web page is built from little labels, and how they fit inside each other.',
 
     cards: [
       {
@@ -142,26 +142,24 @@ const LESSONS = [
     },
 
     spotIt: {
-      intro: 'This is the kind of main menu found in a Kralnu game.',
+      intro: 'The words on a How to Play screen in a Kralnu game, built only from the tags in this lesson.',
       // ↓ Swap this for a real snippet from one of your games later.
-      snippet: `<div id="menu">
-  <h1>Star Hopper</h1>
-  <button id="playBtn">Play</button>
-  <button id="settingsBtn">Settings</button>
-  <p class="version">v1.2.1</p>
-</div>`,
+      //   Lesson 1 rule: only h1, p, strong, em and br.
+      snippet: `<h1>How to Play</h1>
+<p>Tap to <strong>jump</strong>.<br>Hold to jump <em>higher</em>.</p>
+<p>Collect the stars.<br>Avoid the <strong>spikes</strong>!</p>`,
       questions: [
         {
-          question: 'How many elements are nested directly inside the `<div id="menu">`?',
-          options: ['4', '3', '5'],
+          question: 'In the first paragraph, which closes first: `</strong>` or `</p>`?',
+          options: ['`</strong>`', '`</p>`', 'They close at the same time'],
           answer: 0,
-          explain: 'The h1, two buttons and the p — four elements, all opened and closed inside the div.',
+          explain: 'strong was opened inside the p, so it has to close before the p does. Last in, first out.',
         },
         {
-          question: 'Which tag ends the whole menu?',
-          options: ['The very last `</div>`', 'The `</h1>`', 'The `</p>`'],
+          question: 'Which tag in this snippet closes itself, with no closing partner?',
+          options: ['`<br>`', '`<em>`', '`<h1>`'],
           answer: 0,
-          explain: 'The div was opened first, so it closes last. Everything else sits inside it.',
+          explain: '`<br>` is a line break. It has nothing to wrap, so there’s no `</br>`.',
         },
       ],
     },
@@ -203,7 +201,7 @@ const LESSONS = [
     id: 'skeleton',
     tier: 'Beginner',
     title: 'The skeleton: head and body',
-    summary: 'Doctype, html, head, body and title — the shape every page shares.',
+    summary: 'Learn the basic shape every page shares: a hidden setup part, and the part you see.',
 
     cards: [
       {
@@ -280,40 +278,34 @@ const LESSONS = [
     },
 
     spotIt: {
-      intro: 'The top and bottom of a typical Kralnu game file.',
+      intro: 'The bare skeleton of a Kralnu game file, before any of the game is added.',
+      // Lesson 2 rule: only the skeleton tags, title, and lesson 1’s tags.
       snippet: `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
   <title>Star Hopper</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="game"></canvas>
-  <script src="game.js"></script>
+  <h1>Star Hopper</h1>
+  <p>Tap to <strong>jump</strong>. Collect the stars.</p>
 </body>
 </html>`,
       questions: [
         {
-          question: 'Where does the actual game get drawn?',
+          question: '“Star Hopper” appears twice. Which one shows on the page itself?',
           options: [
-            'The `<canvas id="game">` in the body',
+            'The `<h1>` in the body',
             'The `<title>` in the head',
-            'The `<link rel="manifest">` line',
+            'Both of them',
           ],
           answer: 0,
-          explain: 'A canvas is a blank drawing surface. The game’s code paints every frame onto it. It’s in the body because the player sees it.',
+          explain: 'Only the body shows on the page. The title in the head shows on the browser tab and as the installed app’s name.',
         },
         {
-          question: 'The words “Star Hopper” appear in this file. Where will the player see them?',
-          options: [
-            'On the browser tab and the installed app name — not on the page',
-            'As a big heading at the top of the page',
-            'Nowhere at all',
-          ],
+          question: 'Which line tells the browser to use modern HTML rules?',
+          options: ['`<!DOCTYPE html>`', '`<html lang="en">`', '`<head>`'],
           answer: 0,
-          explain: 'They’re in `<title>`, which lives in the head, so they only show on the tab and as the app’s name.',
+          explain: 'The doctype comes first and switches on modern rules. `lang="en"` says the page is in English.',
         },
       ],
     },
@@ -351,7 +343,7 @@ const LESSONS = [
     id: 'meta',
     tier: 'Beginner',
     title: 'Meta tags: the invisible instructions',
-    summary: 'Charset, viewport and description — notes for the browser, not the player.',
+    summary: 'Add the hidden notes that make a page look right on a phone.',
 
     cards: [
       {
@@ -504,7 +496,7 @@ const LESSONS = [
     id: 'text',
     tier: 'Beginner',
     title: 'Text: headings, paragraphs, links',
-    summary: 'h1–h6, p, a, br, strong and em — words on the page.',
+    summary: 'Put titles, words and links on a page, and make words stand out.',
 
     cards: [
       {
@@ -577,14 +569,12 @@ const LESSONS = [
     },
 
     spotIt: {
-      intro: 'A How to Play screen in Kralnu style.',
-      snippet: `<section id="howToPlay">
-  <h2>How to Play</h2>
-  <p>Tap to <strong>jump</strong>. Hold to jump higher.</p>
-  <p>Collect stars.<br>Avoid the spikes.</p>
-  <p>Made by <a href="https://kralnugames.com" target="_blank" rel="noopener">Kralnu Games</a></p>
-  <button id="howBackBtn">Back</button>
-</section>`,
+      intro: 'The words on a How to Play screen in Kralnu style.',
+      // Lesson 4 rule: headings, paragraphs, br, strong, em and links only.
+      snippet: `<h2>How to Play</h2>
+<p>Tap to <strong>jump</strong>. Hold to jump <em>higher</em>.</p>
+<p>Collect stars.<br>Avoid the spikes.</p>
+<p>Made by <a href="https://kralnugames.com" target="_blank" rel="noopener">Kralnu Games</a></p>`,
       questions: [
         {
           question: 'What happens when the player taps “Kralnu Games”?',
@@ -646,7 +636,7 @@ const LESSONS = [
     id: 'media',
     tier: 'Beginner',
     title: 'Images and media',
-    summary: 'img with src and alt, why alt text matters, audio and video basics.',
+    summary: 'Add pictures, sound and video, and describe pictures for people who can’t see them.',
 
     cards: [
       {
@@ -721,11 +711,10 @@ const LESSONS = [
 
     spotIt: {
       intro: 'A splash screen and background music, Kralnu style.',
-      snippet: `<div id="splash">
-  <img src="img/kralnu-logo.png" alt="Kralnu Games logo" width="256" height="256">
-  <p>Tap to start</p>
-</div>
-<audio id="music" src="audio/theme.mp3" loop></audio>`,
+      // Lesson 5 rule: pictures and sound, plus earlier lessons’ tags.
+      snippet: `<img src="img/kralnu-logo.png" alt="Kralnu Games logo" width="256" height="256">
+<p>Tap to start</p>
+<audio src="audio/theme.mp3" loop></audio>`,
       questions: [
         {
           question: 'Why does the player never see a play bar for the music?',
@@ -784,7 +773,7 @@ const LESSONS = [
     id: 'lists-tables',
     tier: 'Beginner',
     title: 'Lists and tables',
-    summary: 'ul, ol and li for lists; table, tr, th and td for grids.',
+    summary: 'Make lists and tables — leaderboards, menus, that sort of thing.',
 
     cards: [
       {
@@ -860,7 +849,8 @@ const LESSONS = [
 
     spotIt: {
       intro: 'A leaderboard from a Kralnu game.',
-      snippet: `<table id="leaderboard">
+      // Lesson 6 rule: lists and tables, plus earlier lessons’ tags.
+      snippet: `<table>
   <caption>Top Scores</caption>
   <thead>
     <tr><th>Rank</th><th>Name</th><th>Score</th></tr>
@@ -879,9 +869,9 @@ const LESSONS = [
         },
         {
           question: 'What will the player see as the table’s title?',
-          options: ['Top Scores', 'leaderboard', 'Rank'],
+          options: ['Top Scores', 'Rank', 'KRS'],
           answer: 0,
-          explain: 'The `<caption>` text. `leaderboard` is the id — a name for code, never shown.',
+          explain: 'The `<caption>` text sits above the table as its title. “Rank” is just the first header cell.',
         },
       ],
     },
@@ -915,7 +905,7 @@ const LESSONS = [
     id: 'forms',
     tier: 'Beginner',
     title: 'Buttons, inputs and forms',
-    summary: 'button, input, select and label — everything the player taps or types into.',
+    summary: 'Make the buttons, sliders and boxes that players tap and type into.',
 
     cards: [
       {
@@ -1013,16 +1003,15 @@ const LESSONS = [
 
     spotIt: {
       intro: 'A settings screen from a Kralnu game.',
-      snippet: `<div id="settings">
-  <h2>Settings</h2>
-  <label for="musicVol">Music</label>
-  <input type="range" id="musicVol" min="0" max="100" value="70">
-  <label for="sfxVol">Sound effects</label>
-  <input type="range" id="sfxVol" min="0" max="100" value="80">
-  <label><input type="checkbox" id="vibrate" checked> Vibration</label>
-  <button id="resetSave">Reset save data</button>
-  <button id="settingsBack">Back</button>
-</div>`,
+      // Lesson 7 rule: buttons, inputs, labels and dropdowns, plus earlier lessons’ tags.
+      snippet: `<h2>Settings</h2>
+<label for="musicVol">Music</label>
+<input type="range" id="musicVol" min="0" max="100" value="70">
+<label for="sfxVol">Sound effects</label>
+<input type="range" id="sfxVol" min="0" max="100" value="80">
+<label><input type="checkbox" checked> Vibration</label>
+<button id="resetSave">Reset save data</button>
+<button id="settingsBack">Back</button>`,
       questions: [
         {
           question: 'Where does the music slider start?',
@@ -1038,7 +1027,7 @@ const LESSONS = [
             'The `<h2>` above them',
           ],
           answer: 0,
-          explain: 'A label’s for must match the input’s id. Being next to each other isn’t enough.',
+          explain: 'A label’s `for` must match the input’s `id`. Being next to each other isn’t enough.',
         },
       ],
     },
@@ -1076,7 +1065,7 @@ const LESSONS = [
     id: 'structure',
     tier: 'Beginner',
     title: 'Divs, classes and IDs: how screens are built',
-    summary: 'div, span, class vs id, and semantic tags. Ends with the final boss.',
+    summary: 'Group a page into screens and name the parts, then read a whole game file.',
 
     cards: [
       {
